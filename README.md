@@ -2,25 +2,26 @@
 
 ```sh
 brew tap aitherium/tap
-brew install aither-adk
+brew install awdk
 ```
 
 ## Formulae
 
 | formula | what it is |
 |---|---|
-| `aither-adk` | Agent Development Kit — agent runtime with typed memory, knowledge and code graphs, an ACP server, and an MCP server |
+| `awdk` | Agent Development Kit — agent runtime with typed memory, knowledge and code graphs, an ACP server, and an MCP server |
+| `aither-adk` | Deprecated compatibility alias that installs `awdk` |
 
 ## Why a tap and not homebrew-core
 
 homebrew-core's [acceptable-formulae](https://docs.brew.sh/Acceptable-Formulae)
-policy requires an open-source license. `aither-adk` is Business Source License
+policy requires an open-source license. `awdk` is Business Source License
 1.1, so a tap is the correct venue rather than a consolation prize.
 
 ## Updating
 
-`Formula/aither-adk.rb` is **generated** — it is maintained in the AitherOS
-monorepo at `aither-adk/packaging/brew/aither-adk.rb` and mirrored here. Edit it
+`Formula/awdk.rb` is **generated** — it is maintained in the AitherOS
+monorepo at `awdk/packaging/brew/awdk.rb` and mirrored here. Edit it
 there.
 
 The `resource` blocks are the whole dependency closure with each sdist's real
@@ -49,7 +50,7 @@ This repo is one piece of a connected set. All public, MIT/BSL-licensed:
 | [aitherkvcache](https://github.com/Aitherium/aitherkvcache) | Near-optimal KV cache quantization | [docs](https://aitherium.github.io/aitherkvcache/) |
 | [awrelay](https://github.com/Aitherium/awrelay) | Agent-to-agent messaging over any chat server | [docs](https://aitherium.github.io/awrelay/) |
 | [awm](https://github.com/Aitherium/awm) | A small world model (LeWM JEPA + MLP) to bootstrap your own | [docs](https://aitherium.github.io/awm/) |
-| [AitherConnect](https://github.com/Aitherium/AitherConnect) | Browser extension: federated AI search & desktop bridge | — |
+| [awsh](https://github.com/Aitherium/awsh) | Unified MIT AI terminal shell (`awsh-tui` / `@aitherium/awsh`) | — |
 | [homebrew-tap](https://github.com/Aitherium/homebrew-tap) | `brew tap aitherium/tap` | — |
 
 Built by [Aitherium](https://aitherium.com).
