@@ -8,7 +8,7 @@
 #
 # `aither-adk` 4.0.1 is a thin PyPI redirect stub whose sole dependency is
 # `awdk>=4.0.1`. Because `virtualenv_install_with_resources` installs ONLY the
-# resources declared below, this formula declares `awdk` 4.2.9 plus its full
+# resources declared below, this formula declares `awdk` 4.2.10 plus its full
 # runtime dependency closure.
 
 class AitherAdk < Formula
@@ -45,8 +45,8 @@ class AitherAdk < Formula
   end
 
   resource "awdk" do
-    url "https://files.pythonhosted.org/packages/61/04/5cd89e208523714844c18d9343efd3bddbe61a46bd111a7ed9473c6a2cd4/awdk-4.2.9.tar.gz"
-    sha256 "d0550a2274bde20ab9113be5f5b2810a3574f07cbdc9d3260eac2fd6480228ce"
+    url "https://files.pythonhosted.org/packages/fa/51/a8682798c44dbe74449c50c9b377a27c759e1688117b353413a490d4d7b0/awdk-4.2.10.tar.gz"
+    sha256 "89c38b8649d3d1f2ff455e2c5ae9bb0084331a67e0001da860fbc8643811b139"
   end
 
   resource "awgit" do
@@ -249,7 +249,7 @@ class AitherAdk < Formula
 
   test do
     assert_match "usage", shell_output("#{bin}/adk --help 2>&1")
-    assert_match "4.2.9",
+    assert_match "4.2.10",
                  shell_output("#{libexec}/bin/python -c 'import adk; print(adk.__version__)'")
     assert_predicate bin/"aither-adk", :exist?
   end
