@@ -1,0 +1,74 @@
+name: Automated Formula PR Bump
+
+on:
+  workflow_dispatch:
+    inputs:
+      formula:
+        description: "Formula name (without .rb, e.g. awdk or awsh)"
+        required: true
+        type: string
+      version:
+        description: "Target release version (e.g. 4.6.10)"
+        required: true
+        type: string
+      url:
+        description: "HTTPS release tarball URL"
+        required: true
+        type: string
+      sha256:
+        description: "Verified 64-char hex SHA-256 of the tarball"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  bump-formula:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Update formula URL and SHA-256
+        env:
+          FORMULA: ${{ inputs.formula }}
+          VERSION: ${{ inputs.version }}
+          TARBALL_URL: ${{ inputs.url }}
+          TARBALL_SHA: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          ruby -e '
+            formula = ENV.fetch("FORMULA")
+            abort("invalid formula name") unless formula.match?(/\A[a-z0-9][a-z0-9_-]*\z/)
+            url = ENV.fetch("TARBALL_URL")
+            sha = ENV.fetch("TARBALL_SHA")
+            abort("url must be https://") unless url.start_with?("https://")
+            abort("sha256 must be 64 hex chars") unless sha.match?(/\A[0-9a-f]{64}\z/)
+            path = "Formula/#{formula}.rb"
+            abort("formula not found: #{path}") unless File.exist?(path)
+            src = File.read(path)
+            updated = src.sub(/^(\s*url\s+)"[^"]+"/, "\\1\"#{url}\"")
+                         .sub(/^(\s*sha256\s+)"[0-9a-f]{64}"/, "\\1\"#{sha}\"")
+            abort("no changes applied") if updated == src
+            File.write(path, updated)
+          '
+          ruby -c "Formula/${FORMULA}.rb"
+
+      - name: Open bump PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FORMULA: ${{ inputs.formula }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          branch="bump/${FORMULA}-${VERSION}"
+          git config user.name "aither-release-bot[bot]"
+          git config user.email "release-bot@aitherium.com"
+          git checkout -b "$branch"
+          git add -- "Formula/${FORMULA}.rb"
+          git commit -m "chore(${FORMULA}): bump to ${VERSION}"
+          git push -u origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(${FORMULA}): bump to ${VERSION}" \
+            --body "Automated Homebrew formula bump for \`${FORMULA}\` \`${VERSION}\`."

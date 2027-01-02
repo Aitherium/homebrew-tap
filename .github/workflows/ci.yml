@@ -30,6 +30,20 @@ jobs:
               shas = src.scan(/sha256\s+"([^"]+)"/).flatten
               abort("#{path}: no sha256 declared") if shas.empty?
               shas.each { |s| abort("#{path}: invalid sha256 #{s}") unless s.match?(/\A[0-9a-f]{64}\z/) }
+              abort("#{path}: missing SPDX license declaration") unless src.match?(/^\s*license\s+"[^"]+"/)
+              abort("#{path}: missing test do block") unless src.match?(/^\s*test\s+do\b/)
               puts "OK: #{path} (#{urls.size} urls, #{shas.size} sha256s)"
             end
           '
+      - name: Verify Homebrew tap audit when brew is available
+        run: |
+          set -euo pipefail
+          if command -v brew >/dev/null 2>&1; then
+            TAP_DIR="$(brew --repository)/Library/Taps/aitherium/homebrew-tap"
+            mkdir -p "$(dirname "$TAP_DIR")"
+            ln -sfn "$PWD" "$TAP_DIR"
+            brew audit --formula aitherium/tap/awsh
+          else
+            echo "brew not preinstalled on runner; static Ruby + SPDX + SHA-256 + test-block gate passed"
+          fi
+
