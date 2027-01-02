@@ -14,9 +14,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Verify Ruby syntax of all Homebrew formulae
+      - name: Verify Ruby syntax and SHA-256/URL integrity of all Homebrew formulae
         run: |
           set -euo pipefail
           for f in Formula/*.rb; do
             ruby -c "$f"
           done
+          ruby -e '
+            Dir.glob("Formula/*.rb").sort.each do |path|
+              src = File.read(path)
+              abort("#{path}: missing Formula subclass") unless src.match?(/class\s+\w+\s*<\s*Formula/)
+              urls = src.scan(/url\s+"([^"]+)"/).flatten
+              abort("#{path}: no url declared") if urls.empty?
+              urls.each { |u| abort("#{path}: non-HTTPS url #{u}") unless u.start_with?("https://") }
+              shas = src.scan(/sha256\s+"([^"]+)"/).flatten
+              abort("#{path}: no sha256 declared") if shas.empty?
+              shas.each { |s| abort("#{path}: invalid sha256 #{s}") unless s.match?(/\A[0-9a-f]{64}\z/) }
+              puts "OK: #{path} (#{urls.size} urls, #{shas.size} sha256s)"
+            end
+          '

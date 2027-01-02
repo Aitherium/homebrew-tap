@@ -33,7 +33,7 @@ first time someone runs the tool.
 <!-- aitherium-ecosystem:start -->
 ## Aitherium open-source ecosystem
 
-This repo is one piece of a connected set. All public, MIT/BSL-licensed:
+This repo is one piece of a connected set. Public under MIT / BSL-1.1 / MITNC-1.0 licenses (see each repo's `LICENSE`):
 
 | repo | what it is | pages |
 |---|---|---|
